@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Inbox } from 'lucide-react'
 import { useRecordsStore } from '../stores/useRecordsStore'
 import { usePeopleStore } from '../stores/usePeopleStore'
-import { ACTION_STYLE, STAT_LABELS, actionFullLabel } from '../lib/recordLabels'
+import { actionStyle, STAT_LABELS, actionFullLabel } from '../lib/recordLabels'
 import { countryLabel } from '../lib/countries'
 import { formatDate, todayStr } from '../lib/dateUtils'
 import { countByDirection } from '../services/recordService'
@@ -112,7 +112,7 @@ export default function FriendDetailPage() {
                 <ItemIcon type={r.itemType} className="w-9 h-9" />
               </div>
               <div className="flex-1 min-w-0">
-                <span className={`text-base font-bold px-2 py-0.5 rounded-full inline-block ${ACTION_STYLE[r.actionType]}`}>
+                <span className={`text-base font-bold px-2 py-0.5 rounded-full inline-block ${actionStyle(r.itemType, r.actionType)}`}>
                   {actionFullLabel(r.itemType, r.actionType)}
                 </span>
                 <p className="text-base text-stone-500 mt-0.5 truncate">

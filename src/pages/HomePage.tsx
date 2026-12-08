@@ -9,7 +9,7 @@ import { useSettingsStore } from '../stores/useSettingsStore'
 import PikIcon, { ItemIcon } from '../components/PikIcon'
 import { celebrate } from '../lib/effects'
 import { checkMilestone } from '../lib/milestones'
-import { ITEM_META, ACTION_STYLE, actionFullLabel } from '../lib/recordLabels'
+import { ITEM_META, actionStyle, actionFullLabel } from '../lib/recordLabels'
 import { todayStr } from '../lib/dateUtils'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { linkGoogle } from '../lib/auth'
@@ -341,7 +341,7 @@ export default function HomePage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-stone-800 text-sm">{r.personNameSnapshot}</span>
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${ACTION_STYLE[r.actionType]}`}>
+                      <span className={`text-base font-bold px-2 py-0.5 rounded-full ${actionStyle(r.itemType, r.actionType)}`}>
                         {actionFullLabel(r.itemType, r.actionType)}
                       </span>
                     </div>

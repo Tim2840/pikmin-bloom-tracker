@@ -41,11 +41,12 @@ export function buildQuickActionLabel(personName: string, itemType: ItemType, ac
   return actionType === 'received' ? `${personName} 寄明信片來` : `寄明信片給 ${personName}`
 }
 
-// pill 背景配色（依方向）
-export const ACTION_STYLE: Record<string, string> = {
-  sent: 'bg-amber-50 text-amber-700',
-  received: 'bg-lime-50 text-lime-700',
-  helped: 'bg-violet-50 text-violet-700',
+// 紀錄標籤（pill）配色：明信片用橘黃系、蘑菇用紫系，一眼分得出品項；
+// 同一品項的往外 / 往內再用相鄰色相區分（方向本身另有 → / ← 箭頭）。舊資料的 helped 視同往外。
+export function actionStyle(itemType: ItemType, actionType: ActionType): string {
+  const received = actionType === 'received'
+  if (itemType === 'mushroom') return received ? 'bg-fuchsia-100 text-fuchsia-800' : 'bg-violet-100 text-violet-800'
+  return received ? 'bg-orange-100 text-orange-800' : 'bg-amber-100 text-amber-800'
 }
 
 // 統計頁用的方向標籤（往外 / 往內）

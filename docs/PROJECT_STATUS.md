@@ -98,6 +98,9 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具（繁中、PWA；目�
 - 提示的 `animate-scale-up` 會覆蓋 `transform`，所以置中不能用 `-translate-x-1/2`，要用 `inset-x-0 mx-auto w-max`。
 - 桌面捷徑的圖示不在這個機制內（系統快取，需重新加入）。
 
+## 紀錄標籤配色（1.13.2）
+- 紀錄標籤（pill）顏色由 `recordLabels.actionStyle(itemType, actionType)` 決定：**明信片橘黃系**（往外 amber、往內 orange）、**蘑菇紫系**（往外 violet、往內 fuchsia），底色 `-100`、文字 `-800`；首頁、紀錄、月曆的標籤字級由 12px 放大到 16px；舊資料 `helped` 視同往外。首頁今日互動、互動紀錄、月曆、好友往來頁、統計頁的數字標籤都用同一個函式。原本的 `ACTION_STYLE`（只看方向）已移除。
+
 ## 新增紀錄：兩個入口都是連續新增
 - 「互動紀錄」頁與**首頁**「+ 新增紀錄」的彈窗都用 `RecordForm continuous`：存完不關、只清備註、顯示「已連續記錄 N 筆」、按「完成」才關。首頁原本漏改（存完就關），1.13.1 修正。**日後新增 `RecordForm` 的入口要記得加 `continuous` 與 `cancelLabel="完成"`。**
 - 首頁的快捷鈕則是一鍵直接記，本來就不開彈窗。

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, CalendarDays, HelpCircle } from 'lucide-reac
 import { useRecordsStore } from '../stores/useRecordsStore'
 import { usePeopleStore } from '../stores/usePeopleStore'
 import { RecordItem } from '../types'
-import { ACTION_STYLE, actionFullLabel } from '../lib/recordLabels'
+import { actionStyle, actionFullLabel } from '../lib/recordLabels'
 import {
   buildMonthGrid, WEEKDAY_LABELS, MONTH_LABEL, shiftMonth, todayStr, formatDateLong,
 } from '../lib/dateUtils'
@@ -201,7 +201,7 @@ export default function CalendarPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-stone-800 truncate">{personName(r)}</span>
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${ACTION_STYLE[r.actionType]}`}>
+                        <span className={`text-base font-bold px-2 py-0.5 rounded-full ${actionStyle(r.itemType, r.actionType)}`}>
                           {actionFullLabel(r.itemType, r.actionType)}
                         </span>
                       </div>

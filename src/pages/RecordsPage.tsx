@@ -7,7 +7,7 @@ import { useRecordsStore } from '../stores/useRecordsStore'
 import { usePeopleStore } from '../stores/usePeopleStore'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { ItemType, RecordItem, RecordFormValues } from '../types'
-import { ITEM_META, ACTION_STYLE, actionFullLabel } from '../lib/recordLabels'
+import { ITEM_META, actionStyle, actionFullLabel } from '../lib/recordLabels'
 import { formatDate } from '../lib/dateUtils'
 import { resolvePersonName, resolvePersonColor, filterRecords } from '../services/recordService'
 import RecordForm from '../components/RecordForm'
@@ -217,7 +217,7 @@ export default function RecordsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-black text-base text-stone-800 truncate">{resolvePersonName(r, people)}</h3>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${ACTION_STYLE[r.actionType]}`}>
+                    <span className={`text-base font-bold px-2 py-0.5 rounded-full ${actionStyle(r.itemType, r.actionType)}`}>
                       {actionFullLabel(r.itemType, r.actionType)}
                     </span>
                   </div>
