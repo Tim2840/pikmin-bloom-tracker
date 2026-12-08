@@ -128,16 +128,17 @@ export default function HomePage() {
     }
   }
 
+  // 與互動紀錄頁一致：新增後不關閉視窗，停在同一位好友方便連續記錄；按「完成」才關閉
   const handleAddRecord = async (values: RecordFormValues) => {
     const success = await addRecord(values)
     if (success) {
       const meta = ITEM_META[values.itemType]
       showToast(`已記錄：${values.personNameSnapshot} / ${values.date} / ${meta.label}`)
       checkMilestone(useRecordsStore.getState().records.length)
-      setShowAddModal(false)
     } else {
       showToast('紀錄失敗，請重試。', 'error')
     }
+    return success
   }
 
   return (
@@ -296,6 +297,8 @@ export default function HomePage() {
                 submitLabel="儲存紀錄"
                 onSubmit={handleAddRecord}
                 onCancel={() => setShowAddModal(false)}
+                continuous
+                cancelLabel="完成"
               />
             </div>
           </div>
