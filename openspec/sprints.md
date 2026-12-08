@@ -5,7 +5,7 @@
 **Status:** Done（MVP 三個 Sprint 皆已實作，2026-06-14 回填）  
 **Stack（規格原訂）:** Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Zustand + Supabase  
 
-> _實作現況：實際採 **Vite + React 18 + React Router + Tailwind + Zustand + Supabase**，UI 為自刻長輩友善元件（未使用 Next.js 與 shadcn/ui）。詳見 `CLAUDE.md`。_
+> _實作現況：實際採 **Vite + React 18 + React Router + Tailwind + Zustand + Supabase**，UI 為自刻元件（未使用 Next.js 與 shadcn/ui）。詳見 `CLAUDE.md`。_
 
 > This document defines the full sprint breakdown for the Pikmin Bloom Tracker MVP.  
 > All agents (Engineer, QA, Designer) should reference this as the source of truth for task scope and acceptance criteria.
@@ -59,7 +59,7 @@
 - 資料來源：Supabase（`persons` + `records` 表）
 - State：Zustand store 管理目前選取的 personId、itemType、actionType、date
 - 表單送出後重置 store 狀態
-- 字體大小：所有標籤 ≥ 16px，按鈕字體 ≥ 18px（長輩友善模式）
+- 字體大小：所有標籤 ≥ 16px，按鈕字體 ≥ 18px（好操作規則）
 
 ---
 

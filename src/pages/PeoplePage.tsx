@@ -18,7 +18,7 @@ import { TUTORIAL_STEPS, TUTORIAL_COMPLETE } from '../lib/tutorialData'
 // 圖樣選中時的強調色（國家取代了原本的代表顏色）
 const ACCENT = '#65A30D'
 
-// 預設的 Lucide 圖標庫，供長輩代表不同好友類別
+// 預設的 Lucide 圖標庫，供代表不同好友類別
 const ICON_PRESETS = [
   { value: 'Smile', component: Smile, label: '一般' },
   { value: 'Heart', component: Heart, label: '最愛' },
@@ -592,7 +592,7 @@ export default function PeoplePage() {
         onCompleteClose={tutClose}
       />
 
-      {/* 刪除確認 Dialog 彈窗 (長輩防誤觸) */}
+      {/* 刪除確認 Dialog 彈窗 (防誤觸) */}
       {deletingPersonId && (
         <ModalShell onClose={() => setDeletingPersonId(null)}>
           <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-xl border border-stone-100 text-center animate-scale-up">

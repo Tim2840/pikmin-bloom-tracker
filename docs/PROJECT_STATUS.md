@@ -5,7 +5,7 @@
 > **最後更新：2025（ownership/帳號功能完成並上線後）**
 
 ## 一句話
-長輩友善的明信片收發與打蘑菇互動紀錄工具（繁中、PWA）。Vite + React + TS + Tailwind + Zustand + Supabase，部署在 GitHub Pages。
+Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具（繁中、PWA；目標對象為一般玩家，不再以長輩為前提）。Vite + React + TS + Tailwind + Zustand + Supabase，部署在 GitHub Pages。
 
 ## 線上 / 分支
 - 線上：https://tim2840.github.io/pikmin-bloom-tracker/ （push `main` 自動部署）
@@ -141,7 +141,7 @@
 - 預設**不另開 session**：單一頁面／小型修改由主 session 直接做（讀檔 → 改 → tsc/test/build → 實測 → 合併）。
 - 只有符合「跨多個獨立面向」或「需長時間獨立驗證」才開子 session，且每個子 session 角色固定：
   1. **功能實作**：UI／頁面／store 改動。
-  2. **驗證 QA**：長輩友善規則（48px、字級、確認 Modal）檢查＋手機視窗實測＋回歸測試。
+  2. **驗證 QA**：好操作規則（48px、字級、確認 Modal）檢查＋手機視窗實測＋回歸測試。
   3. **後端同步**：Supabase migration、RLS、同步合併邏輯（沙箱連不到 Supabase，只能做程式面）。
 - 子 session 一律在各自分支開發、只回報結果摘要；合併到 `main` 與部署確認由主管做。
 
