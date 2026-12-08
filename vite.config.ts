@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'PikLog — Pikmin Bloom 互動紀錄器',
         short_name: 'PikLog',
-        description: '長輩友善的明信片收發與打蘑菇互動紀錄工具',
+        description: 'Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具',
         lang: 'zh-Hant',
         theme_color: '#65a30d',
         background_color: '#fafaf9',

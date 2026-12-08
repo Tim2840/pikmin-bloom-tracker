@@ -8,14 +8,14 @@
 
 ## Problem Statement
 
-Pikmin Bloom 玩家（尤其是長輩）需要一個簡單的工具來追蹤與好友的互動紀錄，包含明信片收發與蘑菇合作。目前沒有官方紀錄工具，玩家只能靠記憶或手動筆記，容易遺漏。
+Pikmin Bloom 玩家需要一個簡單的工具來追蹤與好友的互動紀錄，包含明信片收發與蘑菇合作。目前沒有官方紀錄工具，玩家只能靠記憶或手動筆記，容易遺漏。
 
 ## User Stories
 
-- As a 長輩玩家, I want to 一鍵記錄今天誰送了我明信片, so that 我不會忘記要回寄。
-- As a 長輩玩家, I want to 一鍵記錄今天跟誰一起打蘑菇, so that 我能追蹤好友互動頻率。
-- As a 長輩玩家, I want to 查看歷史紀錄, so that 我能確認哪位好友已回寄、哪位還沒。
-- As a 長輩玩家, I want to 看簡單統計, so that 我知道誰最常跟我互動。
+- As a 玩家, I want to 一鍵記錄今天誰送了我明信片, so that 我不會忘記要回寄。
+- As a 玩家, I want to 一鍵記錄今天跟誰一起打蘑菇, so that 我能追蹤好友互動頻率。
+- As a 玩家, I want to 查看歷史紀錄, so that 我能確認哪位好友已回寄、哪位還沒。
+- As a 玩家, I want to 看簡單統計, so that 我知道誰最常跟我互動。
 
 ## Functional Requirements
 
