@@ -37,6 +37,11 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具。繁體中文介面�
 ### PWA 更新機制
 - Service Worker 是自訂的 `src/sw.ts`（`injectManifest`）：新版下載好之後**不會自己上場**，使用者按「更新」才切換；按之前不管重開幾次都是舊版。細節與踩過的雷見 `docs/PROJECT_STATUS.md`「新版本通知與更新機制」。
 - **不要**改回 `generateSW` / `registerType: 'autoUpdate'`，也不要用 `useRegisterSW`。改 `sw.ts` 或 `swLogic.ts` 後，務必用 PROJECT_STATUS 裡的「驗證情境」實測（尤其「關掉再開仍是舊版」與離線）；`sw.ts` 不在 tsc 檢查範圍。
+- 同網域（`*.github.io`）的快取是各專案共用的：清快取只能動 `piklog-*` 與自己 scope 的 workbox 快取，不可用 `workbox-*` 前綴一刀切。
+
+### 使用說明頁
+- `public/guide.html` 是獨立的靜態頁，不在 React、測試或 changelog 的流程裡，很容易過期（資料儲存的說明曾因此與實際的帳號同步不符）。
+- **改動帳號、登入、同步、資料儲存或匯出入方式時，同一個 PR 要一起檢查並更新 `public/guide.html`**（尤其「加入主畫面」警告、「綁定與換手機」、常見問題）。說明頁只留 `public/` 這一份，根目錄不要再放副本。
 
 ### 更新紀錄
 - 使用者在「設定 > 更新紀錄」查閱版本歷程，資料在 `src/lib/changelog.ts`（最新在最前面，`APP_VERSION` 取第一筆）。

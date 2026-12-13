@@ -89,6 +89,9 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具（繁中、PWA；目�
 - 1.0.0 到 1.8.0 是依 git 歷史回填的；日期為台灣時間。
 - 順手加了 `ScrollToTop`：換頁自動捲回頂端（之前從長頁面下方點進新頁會停在中段，好友往來頁也有）。
 
+## 使用說明頁（public/guide.html）
+- 已含「綁定與換手機」段落與 iPhone Safari／主畫面是不同帳號的提醒；「資料會消失嗎？」已改為依是否綁定說明。只保留 `public/guide.html` 一份，與帳號、儲存相關的改動要一起更新它（規則在 CLAUDE.md）。
+
 ## 新版本通知與更新機制（1.14.1 起改為自訂 Service Worker）
 - **目標**：按「更新」之前，App 一律維持舊版；新版在背景下載好之後只出現「有新版本［更新］」，不會自己換上。
 - **為什麼要自己做**：瀏覽器預設在「所有頁面都關掉」後，會讓背景下載好的新版自動接手，結果使用者沒按更新、重新打開 App 就已經是新版（用腳本重現過）。`vite-plugin-pwa` 的 prompt 模式擋不住這點。
@@ -103,7 +106,8 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具（繁中、PWA；目�
   - 安裝時抓檔要用 `cache: 'reload'`，避免把瀏覽器暫存的舊 `index.html` 存進新版快取。
   - `sw.ts` 不納入 tsc（`tsconfig.app.json` exclude，頂端 `@ts-nocheck`）；改它務必跑下面的情境驗證。
   - 提示條的 `animate-scale-up` 會覆蓋 `transform`，置中不能用 `-translate-x-1/2`，要用 `inset-x-0 mx-auto w-max`。
-- **升級相容**：從舊機制（workbox 產生的 Service Worker）升級時，新 Service Worker 啟動會把當前版本設為已核准、清掉 `workbox-*` 快取；這是一次性的靜默換新，之後才有「按更新才換」。也處理舊頁面送來的 `SKIP_WAITING`。
+- **快取共用的雷**：`xxx.github.io` 底下所有專案共用同一個 Cache Storage。清快取只能動 `piklog-*` 與名稱結尾是自己 scope 的 workbox 快取（`cachesToDelete` 的 `scope` 參數），**不可**用 `workbox-*` 一刀切，否則會刪到同網域其他網頁 App 的離線快取。
+- **升級相容**：從舊機制（workbox 產生的 Service Worker）升級時，新 Service Worker 啟動會把當前版本設為已核准、清掉自己路徑（scope）的舊 `workbox-*` 快取；這是一次性的靜默換新，之後才有「按更新才換」。也處理舊頁面送來的 `SKIP_WAITING`。
 - **驗證情境**（腳本做法：build → 起 `vite preview` → 在頁面載入並讓 SW 接管 → 改一條樣式重新 build → 觸發 `visibilitychange`；重新 build 會讓舊檔從硬碟消失，才能證明是從快取提供）：①新版出現後仍是舊版且出現提示 ②關掉頁面再開（沒按更新）仍是舊版、提示再出現 ③離線可開 ④按更新 → 進度畫面 → 新版、舊快取清掉 ⑤更新後重開維持新版 ⑥再出新版重複一次 ⑦用舊版打包（`git worktree`）模擬舊機制升級。
 
 ## 互動紀錄搜尋（1.14.0）

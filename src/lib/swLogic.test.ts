@@ -34,17 +34,28 @@ describe('resolveApproved', () => {
   })
 })
 
+const SCOPE = 'https://tim2840.github.io/pikmin-bloom-tracker/'
+
 describe('cachesToDelete', () => {
   it('只留已核准版、這一版與記錄用快取，其餘舊版快取刪掉', () => {
     const names = [`${CACHE_PREFIX}v1`, `${CACHE_PREFIX}v2`, `${CACHE_PREFIX}v3`, `${CACHE_PREFIX}v4`, META_CACHE]
-    expect(cachesToDelete(names, 'v2', 'v4').sort()).toEqual([`${CACHE_PREFIX}v1`, `${CACHE_PREFIX}v3`])
+    expect(cachesToDelete(names, 'v2', 'v4', SCOPE).sort()).toEqual([`${CACHE_PREFIX}v1`, `${CACHE_PREFIX}v3`])
   })
   it('已核准版就是這一版時，只留這一份', () => {
-    expect(cachesToDelete([`${CACHE_PREFIX}v1`, `${CACHE_PREFIX}v2`, META_CACHE], 'v2', 'v2')).toEqual([`${CACHE_PREFIX}v1`])
+    expect(cachesToDelete([`${CACHE_PREFIX}v1`, `${CACHE_PREFIX}v2`, META_CACHE], 'v2', 'v2', SCOPE)).toEqual([`${CACHE_PREFIX}v1`])
   })
-  it('舊版 workbox 快取一併清掉，不相干的快取不碰', () => {
-    const names = ['workbox-precache-v2-https://x/', `${CACHE_PREFIX}v2`, 'some-other-app-cache']
-    expect(cachesToDelete(names, 'v2', 'v2')).toEqual(['workbox-precache-v2-https://x/'])
+  it('只清自己路徑的舊版 workbox 快取', () => {
+    const names = [`workbox-precache-v2-${SCOPE}`, `workbox-runtime-${SCOPE}`, `${CACHE_PREFIX}v2`]
+    expect(cachesToDelete(names, 'v2', 'v2', SCOPE).sort()).toEqual([`workbox-precache-v2-${SCOPE}`, `workbox-runtime-${SCOPE}`])
+  })
+  it('同網域其他網頁 App 的快取不碰，包含它們的 workbox 快取', () => {
+    const names = [
+      'workbox-precache-v2-https://tim2840.github.io/other-app/',
+      'workbox-precache-v2-https://tim2840.github.io/pikmin-bloom-tracker-lite/',
+      'some-other-app-cache',
+      `${CACHE_PREFIX}v2`,
+    ]
+    expect(cachesToDelete(names, 'v2', 'v2', SCOPE)).toEqual([])
   })
 })
 
