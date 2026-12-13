@@ -34,6 +34,10 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具。繁體中文介面�
 - 品項（明信片／蘑菇）圖示一律用 `components/PikIcon` 的 `ItemIcon`，**不要再用 📮🍄 emoji**；圖示造型集中在 `src/lib/pikIcons.ts`（A 貼紙風，原創造型，不仿官方角色）。
 - 記錄成功的慶祝用 `lib/effects.ts` 的 `celebrate(button)`，里程碑用 `lib/milestones.ts` 的 `checkMilestone(總筆數)`。特效一律不接收點擊、不到 1 秒（里程碑約 2.6 秒）、遵守系統「減少動態」與設定頁「特效」開關。
 
+### PWA 更新機制
+- Service Worker 是自訂的 `src/sw.ts`（`injectManifest`）：新版下載好之後**不會自己上場**，使用者按「更新」才切換；按之前不管重開幾次都是舊版。細節與踩過的雷見 `docs/PROJECT_STATUS.md`「新版本通知與更新機制」。
+- **不要**改回 `generateSW` / `registerType: 'autoUpdate'`，也不要用 `useRegisterSW`。改 `sw.ts` 或 `swLogic.ts` 後，務必用 PROJECT_STATUS 裡的「驗證情境」實測（尤其「關掉再開仍是舊版」與離線）；`sw.ts` 不在 tsc 檢查範圍。
+
 ### 更新紀錄
 - 使用者在「設定 > 更新紀錄」查閱版本歷程，資料在 `src/lib/changelog.ts`（最新在最前面，`APP_VERSION` 取第一筆）。
 - **每次有使用者看得到的改動上線，同一個 PR 裡就要在最前面新增一筆**並把版本號往上加：新功能加 minor，修正加 patch。白話、簡短、不用括號。純文件或內部調整不用寫。

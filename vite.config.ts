@@ -8,7 +8,12 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      // prompt：偵測到新版時由 UpdatePrompt 通知使用者，按「更新」才換上（避免輸入到一半被強制重新整理）
+      // 自訂 Service Worker（src/sw.ts）：新版下載好之後先不使用，按「更新」之前一律提供舊版；
+      // 註冊與「有新版本」提示由 components/UpdatePrompt.tsx 負責
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectRegister: false,
       registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png', 'guide.html'],
       manifest: {
