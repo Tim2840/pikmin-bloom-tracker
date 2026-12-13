@@ -37,10 +37,15 @@ export function resolveApproved(stored: string | null, cacheNames: string[], bui
   return buildId
 }
 
-/** 要刪掉的快取：只保留「已核准版」與「這一版」（以及記錄用的 meta）；舊版 workbox 的快取一併清掉；其他網站不相干的快取不碰 */
-export function cachesToDelete(cacheNames: string[], approved: string, buildId: string): string[] {
+/**
+ * 要刪掉的快取：只保留「已核准版」與「這一版」（以及記錄用的 meta）。
+ * 同一個網域（例如 xxx.github.io）底下可能有別的網頁 App，快取是共用的，所以只動自己的：
+ * 自己前綴的快取，以及舊版 workbox 快取中名稱結尾是自己路徑（scope）的那幾個。
+ */
+export function cachesToDelete(cacheNames: string[], approved: string, buildId: string, scope: string): string[] {
   const keep = new Set([META_CACHE, CACHE_PREFIX + approved, CACHE_PREFIX + buildId])
-  return cacheNames.filter(n => !keep.has(n) && (n.startsWith(CACHE_PREFIX) || n.startsWith(LEGACY_CACHE_PREFIX)))
+  const isOurLegacy = (n: string) => n.startsWith(LEGACY_CACHE_PREFIX) && n.endsWith(scope)
+  return cacheNames.filter(n => !keep.has(n) && (n.startsWith(CACHE_PREFIX) || isOurLegacy(n)))
 }
 
 /** 這個頁面跑的版本（myVersion）不是最新（latest）時，才需要顯示「有新版本」 */

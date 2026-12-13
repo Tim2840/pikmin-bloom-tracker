@@ -48,7 +48,7 @@ self.addEventListener('activate', (event) => {
     const approved = resolveApproved(stored, names, BUILD_ID)
     if (approved !== stored) await writeApproved(approved)
     else approvedMemo = approved
-    await Promise.all(cachesToDelete(names, approved, BUILD_ID).map(n => caches.delete(n)))
+    await Promise.all(cachesToDelete(names, approved, BUILD_ID, SCOPE).map(n => caches.delete(n)))
     await self.clients.claim()
     await broadcastState()
   })())
@@ -72,7 +72,7 @@ self.addEventListener('message', (event) => {
     event.waitUntil((async () => {
       await writeApproved(BUILD_ID)
       const names = await caches.keys()
-      await Promise.all(cachesToDelete(names, BUILD_ID, BUILD_ID).map(n => caches.delete(n)))
+      await Promise.all(cachesToDelete(names, BUILD_ID, BUILD_ID, SCOPE).map(n => caches.delete(n)))
       if (event.source) event.source.postMessage({ type: 'APPROVED', approved: BUILD_ID })
     })())
   } else if (data.type === 'SKIP_WAITING') {
