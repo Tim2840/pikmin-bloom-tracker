@@ -1,9 +1,9 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react'
-import { useRegisterSW } from 'virtual:pwa-register/react'
 import PikIcon from './PikIcon'
 import { lockScroll } from '../lib/scrollLock'
 import { useSettingsStore } from '../stores/useSettingsStore'
 import { isUpdateFinished, nextProgress } from '../lib/updateProgress'
+import { needsRefresh } from '../lib/swLogic'
 
 // 瀏覽器只在開啟頁面時才檢查新版；常駐在桌面的 App 可能很久不會檢查，所以每小時、以及切回 App 時主動檢查一次
 const CHECK_INTERVAL_MS = 60 * 60 * 1000
@@ -59,35 +59,66 @@ function UpdatingOverlay({ controlled, activate }: { controlled: MutableRefObjec
   )
 }
 
-// 偵測到新版時，在畫面下方出現一條提示；按「更新」才開始更新，不會自己重新整理。
+// Service Worker 與頁面之間的訊息（見 src/sw.ts）
+type SwMessage =
+  | { type: 'STATE'; approved: string | null; latest: string }
+  | { type: 'APPROVED'; approved: string }
+
+// 偵測到新版時，在畫面下方出現一條提示；按「更新」才開始更新。
+// 新版在背景下載好之後不會自己上場：不管把 App 關掉重開幾次，沒按「更新」都還是舊版。
 export default function UpdatePrompt() {
   const [updating, setUpdating] = useState(false)
-  const controlled = useRef(false) // 新版 Service Worker 已接管頁面
-  const updatingRef = useRef(false)
-  updatingRef.current = updating
+  const [latest, setLatest] = useState<string | null>(null)
+  const myVersion = useRef<string | null>(null) // 這個頁面載入時跑的版本（當時的「已核准版本」）
+  const controlled = useRef(false) // 已核准最新版（Service Worker 回報）
 
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisteredSW(_url, registration) {
-      if (!registration) return
-      const check = () => { registration.update().catch(() => { /* 離線時略過 */ }) }
-      setInterval(check, CHECK_INTERVAL_MS)
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') check()
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+    const sw = navigator.serviceWorker
+    const ask = () => sw.controller?.postMessage({ type: 'GET_STATE' })
+    const onMessage = (e: MessageEvent<SwMessage>) => {
+      const msg = e.data
+      if (msg?.type === 'STATE') {
+        if (myVersion.current === null) myVersion.current = msg.approved
+        setLatest(msg.latest)
+      } else if (msg?.type === 'APPROVED') {
+        controlled.current = true
+      }
+    }
+    sw.addEventListener('message', onMessage)
+    sw.addEventListener('controllerchange', ask)
+
+    let timer: ReturnType<typeof setInterval> | undefined
+    const onVisible = () => { if (document.visibilityState === 'visible') check() }
+    let registration: ServiceWorkerRegistration | undefined
+    const check = () => { registration?.update().catch(() => { /* 離線時略過 */ }) }
+
+    sw.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+      .then(reg => {
+        registration = reg
+        timer = setInterval(check, CHECK_INTERVAL_MS)
+        document.addEventListener('visibilitychange', onVisible)
       })
-    },
-    // 外掛預設在新版接管時立刻重新載入；改由進度畫面跑完才載入。
-    // 不是自己按的更新（例如在別的視窗更新了）就照舊馬上重新載入，避免新舊版本混用。
-    onNeedReload() {
-      if (updatingRef.current) controlled.current = true
-      else window.location.reload()
-    },
-  })
+      .catch(() => { /* 註冊失敗就維持原狀，不影響使用 */ })
+    void sw.ready.then(ask)
 
-  if (updating) return <UpdatingOverlay controlled={controlled} activate={() => { void updateServiceWorker(false) }} />
-  if (!needRefresh) return null
+    return () => {
+      sw.removeEventListener('message', onMessage)
+      sw.removeEventListener('controllerchange', ask)
+      document.removeEventListener('visibilitychange', onVisible)
+      clearInterval(timer)
+    }
+  }, [])
+
+  // 按下「更新」：請 Service Worker 改提供最新版，完成後由進度畫面重新載入
+  const approve = () => {
+    const worker = navigator.serviceWorker?.controller
+    if (worker) worker.postMessage({ type: 'APPROVE_LATEST' })
+    else controlled.current = true // 沒有可溝通的 Service Worker：直接重新載入
+  }
+
+  if (updating) return <UpdatingOverlay controlled={controlled} activate={approve} />
+  if (!needsRefresh(myVersion.current, latest)) return null
 
   return (
     <div

@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '1.14.1', date: '2026-12-13', items: ['按下更新之前，App 會一直維持舊版，不會先變成新版再跳出更新鈕'] },
   { version: '1.14.0', date: '2026-12-13', items: ['互動紀錄可以搜尋，好友名字、備註裡的地點、日期都找得到', '搜尋可以用空格同時找好幾個詞，也能和好友、品項篩選一起用'] },
   { version: '1.13.2', date: '2026-12-08', items: ['明信片和蘑菇的紀錄標籤改用不同顏色，一眼分得出來', '紀錄標籤的文字放大，顏色更清楚'] },
   { version: '1.13.1', date: '2026-12-08', items: ['首頁的新增紀錄也能連續記錄，存完不會再跳出去'] },

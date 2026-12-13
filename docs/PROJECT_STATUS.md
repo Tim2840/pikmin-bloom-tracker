@@ -72,7 +72,7 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具（繁中、PWA；目�
 ## 更新進度條（已上線）
 - 按「更新」後蓋上全螢幕的「更新中 ○○%」進度畫面（`UpdatePrompt.tsx` 的 `UpdatingOverlay`，`z-[70]`，擋住操作），跑到 100% 後才重新載入，接著由 `WhatsNewModal` 告訴使用者更新了什麼。
 - **百分比的意義**：新版在背景就已下載完（出現「有新版本」時已完成），按下後只剩切換與重新載入，本身不到一秒，所以百分比是「更新動作」的進度，不是下載位元組。進度邏輯在 `lib/updateProgress.ts`：未完成前最多跑到 90%；新版接管且已顯示至少 1.2 秒才衝到 100%；等超過 6 秒就放棄等待直接重新載入，避免卡住。
-- **外掛行為（容易踩雷）**：`vite-plugin-pwa` 在新版接管時會自己立刻 `location.reload()`，`updateServiceWorker(false)` 擋不住；要靠 `useRegisterSW({ onNeedReload })` 接手。非自己按的更新（例如在別的視窗更新）仍照舊馬上重新載入，避免新舊版本混用。
+- 進度畫面現在由新機制驅動：按「更新」→ 送 `APPROVE_LATEST` → 收到 `APPROVED` 視為「新版已接管」，進度才可衝到 100% 並重新載入（舊版這裡是靠 `vite-plugin-pwa` 的 `onNeedReload`，已不再使用）。
 - 實測：舊版開著 → 重新打包 → 切回 → 按「更新」→ 每 100 毫秒取樣進度，0% 平順升到 100%（約 1.8 秒）→ 載入新版、畫面消失。
 
 ## 更新後彈出「更新了什麼」（已上線）
@@ -89,14 +89,22 @@ Pikmin Bloom 明信片收發與打蘑菇互動紀錄工具（繁中、PWA；目�
 - 1.0.0 到 1.8.0 是依 git 歷史回填的；日期為台灣時間。
 - 順手加了 `ScrollToTop`：換頁自動捲回頂端（之前從長頁面下方點進新頁會停在中段，好友往來頁也有）。
 
-## 新版本通知（已上線）
-- PWA 更新策略由 `autoUpdate` 改為 `prompt`（`vite.config.ts` 的 `registerType`）。偵測到新版時，畫面下方出現「有新版本［更新］」（`components/UpdatePrompt.tsx`，用 `virtual:pwa-register/react`）；按「更新」才換上並重新載入，不會自己重新整理，所以不會打斷輸入。
-- 主動檢查：每小時一次，以及使用者切回 App（`visibilitychange`）時各檢查一次；離線時略過。常駐桌面的 App 因此也會知道有新版。
-- 提示 `z-40`（低於彈窗）、手機在底部導覽上方（`bottom-24`）、電腦在右下（`md:bottom-6`）。
-- **已驗證的流程**：舊版開著 → 重新打包出新版 → 切回 App → 出現提示 → 按「更新」→ 載入新 CSS、提示消失。腳本做法：先 build、起 `vite preview`、在頁面載入並讓 SW 接管，再改一條樣式重新 build，觸發 `visibilitychange` 後檢查。
-- **注意**：這次上線前就在用舊版的人**看不到**這次的提示（他們手上的版本還沒有這個元件），會照舊在下次完整重開時靜默換新；從這個版本開始才會有提示。
-- 提示的 `animate-scale-up` 會覆蓋 `transform`，所以置中不能用 `-translate-x-1/2`，要用 `inset-x-0 mx-auto w-max`。
-- 桌面捷徑的圖示不在這個機制內（系統快取，需重新加入）。
+## 新版本通知與更新機制（1.14.1 起改為自訂 Service Worker）
+- **目標**：按「更新」之前，App 一律維持舊版；新版在背景下載好之後只出現「有新版本［更新］」，不會自己換上。
+- **為什麼要自己做**：瀏覽器預設在「所有頁面都關掉」後，會讓背景下載好的新版自動接手，結果使用者沒按更新、重新打開 App 就已經是新版（用腳本重現過）。`vite-plugin-pwa` 的 prompt 模式擋不住這點。
+- **做法**（`strategies: 'injectManifest'`，Service Worker 是 `src/sw.ts`，邏輯在 `src/lib/swLogic.ts`）：
+  - 每個版本各存一份快取 `piklog-<版本代號>`（代號 = 打包清單的雜湊），另外記一個「已核准版本」在 `piklog-meta`。
+  - 新版安裝時下載全部檔案進自己的快取，然後立刻接手（`skipWaiting` + `clients.claim`），但**提供網頁時一律看「已核准版本」的快取**；接手不會讓畫面變新版。
+  - 頁面用訊息溝通：`GET_STATE` → `STATE {approved, latest}`；使用者按「更新」→ 送 `APPROVE_LATEST` → Service Worker 改核准最新版、清掉舊快取、回 `APPROVED` → 進度畫面跑完後重新載入。
+  - 頁面載入時的版本 = 當時的 `approved`；`latest` 與它不同才顯示提示（`needsRefresh`）。重開 App 仍會再次顯示提示。
+- **提示**（`components/UpdatePrompt.tsx`）：每小時與切回 App 時呼叫 `registration.update()` 檢查新版；離線略過。`z-40`、手機在底部導覽上方、電腦在右下。只在正式版啟用（`import.meta.env.PROD`）。
+- **踩過的雷**：
+  - 回應帶 `Vary: Origin` 時，載入 JS 模組（會帶 Origin）比對不到快取 → 快取比對一定要 `ignoreVary: true`，否則 JS 會落到網路，舊檔不在了就變成 HTML。
+  - 安裝時抓檔要用 `cache: 'reload'`，避免把瀏覽器暫存的舊 `index.html` 存進新版快取。
+  - `sw.ts` 不納入 tsc（`tsconfig.app.json` exclude，頂端 `@ts-nocheck`）；改它務必跑下面的情境驗證。
+  - 提示條的 `animate-scale-up` 會覆蓋 `transform`，置中不能用 `-translate-x-1/2`，要用 `inset-x-0 mx-auto w-max`。
+- **升級相容**：從舊機制（workbox 產生的 Service Worker）升級時，新 Service Worker 啟動會把當前版本設為已核准、清掉 `workbox-*` 快取；這是一次性的靜默換新，之後才有「按更新才換」。也處理舊頁面送來的 `SKIP_WAITING`。
+- **驗證情境**（腳本做法：build → 起 `vite preview` → 在頁面載入並讓 SW 接管 → 改一條樣式重新 build → 觸發 `visibilitychange`；重新 build 會讓舊檔從硬碟消失，才能證明是從快取提供）：①新版出現後仍是舊版且出現提示 ②關掉頁面再開（沒按更新）仍是舊版、提示再出現 ③離線可開 ④按更新 → 進度畫面 → 新版、舊快取清掉 ⑤更新後重開維持新版 ⑥再出新版重複一次 ⑦用舊版打包（`git worktree`）模擬舊機制升級。
 
 ## 互動紀錄搜尋（1.14.0）
 - 互動紀錄頁篩選區最上面有搜尋框：比對好友名（以現在名冊為準）、暱稱、**備註**（備註常寫地點，例如「黑西格海姆-大電」）、品項、方向用語、日期（`2026/12/13`、`12/13`；輸入 `-` 也行）。空白或全形空白隔開的每個詞都要符合；不分大小寫。邏輯在 `recordService.matchesQuery` / `filterRecords(…, people)`（有測試）。
