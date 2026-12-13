@@ -90,7 +90,7 @@ export const TUTORIAL_STEPS: Record<string, TutorialStep[]> = {
     {
       selector: '[data-tutorial="records-filter"]',
       title: '🔍 篩選功能',
-      content: '想找特定好友或特定類型的紀錄？用這裡的篩選欄來縮小範圍，馬上找到！',
+      content: '想找特定的紀錄？在搜尋框輸入好友名字、備註裡的地點或日期，用空格隔開還能同時找好幾個詞；也可以用下面的好友和品項篩選縮小範圍，馬上找到！',
     },
     {
       selector: '[data-tutorial="records-list"]',

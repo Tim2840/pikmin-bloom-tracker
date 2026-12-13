@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  History, Filter, Plus, Calendar, User, X, Edit2, Trash2,
+  History, Filter, Plus, Calendar, User, X, Edit2, Trash2, Search,
   Check, AlertCircle, AlertTriangle, HelpCircle,
 } from 'lucide-react'
 import { useRecordsStore } from '../stores/useRecordsStore'
@@ -30,6 +30,7 @@ export default function RecordsPage() {
   // 篩選狀態
   const [filterPersonId, setFilterPersonId] = useState<string>('all')
   const [filterItem, setFilterItem] = useState<'all' | ItemType>('all')
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     fetchRecords()
@@ -42,8 +43,8 @@ export default function RecordsPage() {
   }
 
   const filtered = useMemo(
-    () => filterRecords(records, { personId: filterPersonId, itemType: filterItem }),
-    [records, filterPersonId, filterItem]
+    () => filterRecords(records, { personId: filterPersonId, itemType: filterItem, query: search }, 30, people),
+    [records, filterPersonId, filterItem, search, people]
   )
 
   // 新增後不關閉視窗，停在同一位好友方便連續記錄；按「完成」才關閉
@@ -80,7 +81,7 @@ export default function RecordsPage() {
   }
 
   const isDBOnline = isSupabaseConfigured()
-  const hasFilter = filterPersonId !== 'all' || filterItem !== 'all'
+  const hasFilter = filterPersonId !== 'all' || filterItem !== 'all' || search.trim() !== ''
 
   const tutSteps = TUTORIAL_STEPS.records
   const { isOpen: tutOpen, currentStep: tutStep, isComplete: tutDone, startTutorial, next: tutNext, skip: tutSkip, closeComplete: tutClose } = useTutorial('records', tutSteps.length)
@@ -130,7 +131,29 @@ export default function RecordsPage() {
       )}
 
       {/* 篩選工具列 */}
-      <div className="glass-card rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-3" data-tutorial="records-filter">
+      <div className="glass-card rounded-2xl p-4 mb-6 space-y-3" data-tutorial="records-filter">
+        {/* 搜尋：好友、備註、日期、品項，空白隔開可以同時找好幾個詞 */}
+        <div className="relative">
+          <Search className="w-5 h-5 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="搜尋好友、備註或日期"
+            aria-label="搜尋紀錄"
+            className="w-full h-12 pl-12 pr-12 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-sky-400 bg-white text-base text-stone-800"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              className="accessible-target absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center text-stone-400 hover:text-stone-700"
+              aria-label="清除搜尋"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex items-center gap-2 text-stone-500 text-sm font-bold shrink-0">
           <Filter className="w-4 h-4" />
           篩選
@@ -163,12 +186,13 @@ export default function RecordsPage() {
           </div>
           {hasFilter && (
             <button
-              onClick={() => { setFilterPersonId('all'); setFilterItem('all') }}
+              onClick={() => { setFilterPersonId('all'); setFilterItem('all'); setSearch('') }}
               className="text-sm font-bold text-stone-400 hover:text-stone-600 px-3 py-2.5 shrink-0"
             >
               清除
             </button>
           )}
+        </div>
         </div>
       </div>
 

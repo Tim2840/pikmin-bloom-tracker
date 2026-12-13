@@ -105,3 +105,10 @@ body.tutorial-show-help button[title="查看使用說明"] {
 @media (prefers-reduced-motion: reduce) {
   .fx-bob, .fx-tap, .fx-pop, .fx-piece, .fx-milestone { animation: none !important; }
 }
+
+/* 搜尋框：隱藏瀏覽器內建的清除叉叉，統一用我們自己的（否則會出現兩個） */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
