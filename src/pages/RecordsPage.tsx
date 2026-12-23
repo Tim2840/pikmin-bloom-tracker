@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   History, Filter, Plus, Calendar, User, X, Edit2, Trash2, Search,
-  Check, AlertCircle, AlertTriangle, HelpCircle,
+  Check, AlertCircle, AlertTriangle, HelpCircle, ChevronRight,
 } from 'lucide-react'
 import { useRecordsStore } from '../stores/useRecordsStore'
 import { usePeopleStore } from '../stores/usePeopleStore'
@@ -184,6 +185,14 @@ export default function RecordsPage() {
               <option value="mushroom">蘑菇</option>
             </select>
           </div>
+          {filterPersonId !== 'all' && people.some(pp => pp.id === filterPersonId) && (
+            <Link
+              to={`/people/${filterPersonId}`}
+              className="accessible-target inline-flex items-center justify-center gap-1 text-base font-bold text-lime-700 hover:text-lime-800 px-3 shrink-0"
+            >
+              看詳情 <ChevronRight className="w-4 h-4" />
+            </Link>
+          )}
           {hasFilter && (
             <button
               onClick={() => { setFilterPersonId('all'); setFilterItem('all'); setSearch('') }}
@@ -240,7 +249,17 @@ export default function RecordsPage() {
                 {/* 主要資訊 */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-black text-base text-stone-800 truncate">{resolvePersonName(r, people)}</h3>
+                    {r.personId && people.some(pp => pp.id === r.personId) ? (
+                      <Link
+                        to={`/people/${r.personId}`}
+                        className="accessible-target inline-flex items-center gap-0.5 min-w-0 font-black text-base text-stone-800 hover:text-lime-700"
+                      >
+                        <h3 className="truncate">{resolvePersonName(r, people)}</h3>
+                        <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
+                      </Link>
+                    ) : (
+                      <h3 className="font-black text-base text-stone-800 truncate">{resolvePersonName(r, people)}</h3>
+                    )}
                     <span className={`text-base font-bold px-2 py-0.5 rounded-full ${actionStyle(r.itemType, r.actionType)}`}>
                       {actionFullLabel(r.itemType, r.actionType)}
                     </span>
